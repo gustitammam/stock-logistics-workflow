@@ -36,7 +36,7 @@ class StockReturnRequestCase(TransactionCase):
                 "company_id": cls.company.id,
             }
         )
-        cls.prod_3_lot1 = cls.env["stock.production.lot"].create(
+        cls.prod_3_lot1 = cls.env["stock.lot"].create(
             {
                 "name": "TSTPROD3LOT0001",
                 "product_id": cls.prod_3.id,
