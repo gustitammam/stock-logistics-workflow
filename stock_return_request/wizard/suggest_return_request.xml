@@ -9,12 +9,10 @@
                     <field name="lot_suggestion_mode" />
                     <field
                     name="suggested_lot"
-                    attrs="{'invisible': [('lot_suggestion_mode', '=', 'detail')]}"
-                />
+                    invisible="lot_suggestion_mode == 'detail'"/>
                     <field
                     name="suggested_lot_detail"
-                    attrs="{'invisible': [('lot_suggestion_mode', '=', 'sum')]}"
-                />
+                    invisible="lot_suggestion_mode == 'sum'"/>
                 <footer>
                     <button
                         name="action_confirm"

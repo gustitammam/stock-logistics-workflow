@@ -9,21 +9,21 @@
                 decoration-danger="state=='confirmed'"
             >
                 <field name="name" />
-                <field name="partner_id" />
+                <field name="partner_id"  readonly="state != 'draft'"/>
                 <field
                     name="return_from_location"
                     groups="stock.group_stock_multi_locations"
-                />
+                 readonly="state != 'draft'"/>
                 <field
                     name="return_to_location"
                     groups="stock.group_stock_multi_locations"
-                />
-                <field name="return_type" />
-                <field name="show_to_refund" invisible="1" />
+                 readonly="state != 'draft'"/>
+                <field name="return_type"  readonly="state != 'draft'"/>
+                <field name="show_to_refund" column_invisible="True" />
                 <field
                     name="to_refund"
-                    attrs="{'invisible': ['|', ('show_to_refund', '=', False), ('return_type', '=', 'internal')]}"
-                />
+                    invisible="not show_to_refund or return_type == 'internal'"
+                    readonly="state != 'draft'"/>
                 <field name="state" />
             </tree>
         </field>
@@ -36,36 +36,31 @@
                <header>
                    <button
                         name="action_confirm"
-                        states="draft"
+                        invisible="state != 'draft'"
                         type="object"
                         string="Confirm"
-                        class="oe_highlight"
-                    />
+                        class="oe_highlight"/>
                    <button
                         name="action_validate"
-                        states="confirmed"
+                        invisible="state != 'confirmed'"
                         type="object"
                         string="Validate"
-                        class="oe_highlight"
-                    />
+                        class="oe_highlight"/>
                    <button
                         name="do_print_return_request"
-                        states="confirmed,done"
+                        invisible="state not in ('confirmed', 'done')"
                         string="Print"
-                        type="object"
-                    />
+                        type="object"/>
                    <button
                         name="action_cancel_to_draft"
-                        states="cancel"
+                        invisible="state != 'cancel'"
                         string="Set to Draft"
-                        type="object"
-                    />
+                        type="object"/>
                    <button
                         name="action_cancel"
-                        states="draft,confirmed"
+                        invisible="state not in ('draft', 'confirmed')"
                         type="object"
-                        string="Cancel"
-                    />
+                        string="Cancel"/>
                    <field
                         name="state"
                         widget="statusbar"
@@ -81,8 +76,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-truck"
-                            attrs="{'invisible': [('returned_picking_ids', '=', [])]}"
-                        />
+                            invisible="not returned_picking_ids"/>
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -93,10 +87,11 @@
                         <group>
                             <field
                                 name="partner_id"
-                                attrs="{'required':[('return_type','!=','internal')], 'invisible':[('return_type','=','internal')]}"
-                            />
-                            <field name="return_type" />
-                            <field name="return_order" />
+                                invisible="return_type == 'internal'"
+                                readonly="state != 'draft'"
+                                required="return_type != 'internal'"/>
+                            <field name="return_type"  readonly="state != 'draft'"/>
+                            <field name="return_order"  readonly="state != 'draft'"/>
                             <field name="show_to_refund" invisible="1" />
                         </group>
                         <group>
@@ -105,22 +100,22 @@
                                 name="return_from_location"
                                 groups="stock.group_stock_multi_locations"
                                 options="{'no_create_edit': True}"
-                            />
+                             readonly="state != 'draft'"/>
                             <field
                                 name="return_to_location"
                                 groups="stock.group_stock_multi_locations"
                                 options="{'no_create_edit': True}"
-                            />
+                             readonly="state != 'draft'"/>
                             <field name="picking_types" widget="many2many_tags" />
                             <field
                                 name="to_refund"
-                                attrs="{'invisible': ['|', ('show_to_refund', '=', False), ('return_type', '=', 'internal')]}"
-                            />
+                                invisible="not show_to_refund or return_type == 'internal'"
+                                readonly="state != 'draft'"/>
                         </group>
                     </group>
                 <notebook>
                     <page string="Products to Return" name="return_lines">
-                        <field name="line_ids">
+                        <field name="line_ids" readonly="state != 'draft'">
                             <form string="Returns">
                                 <notebook>
                                     <page string="Return Line">
@@ -138,8 +133,7 @@
                                                         domain="[('product_id', '=', product_id)]"
                                                         groups="stock.group_production_lot"
                                                         context="{'default_product_id': product_id}"
-                                                        attrs="{'required': [('tracking', '!=', 'none')]}"
-                                                    />
+                                                        required="tracking != 'none'"/>
                                                 <field name="quantity" />
                                                 <field
                                                         name="max_quantity"
@@ -154,21 +148,19 @@
                             <tree editable="bottom">
                                 <field name="product_id" />
                                 <field name="product_uom_id" readonly="1" />
-                                <field name="tracking" invisible="1" />
+                                <field name="tracking" column_invisible="True" />
                                 <button
                                         name="action_lot_suggestion"
                                         type="object"
                                         icon="fa-list-ol"
                                         class="btn-link oe_edit_only"
-                                        attrs="{'invisible': [('tracking', '=', 'none')]}"
-                                    />
+                                        invisible="tracking == 'none'"/>
                                 <field
                                         name="lot_id"
                                         domain="[('product_id', '=', product_id)]"
                                         groups="stock.group_production_lot"
                                         context="{'default_product_id': product_id}"
-                                        attrs="{'required': [('tracking', '!=', 'none')]}"
-                                    />
+                                        required="tracking != 'none'"/>
                                 <field name="quantity" />
                                 <field name="max_quantity" readonly="1" />
                             </tree>
