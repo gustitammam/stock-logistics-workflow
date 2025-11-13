@@ -185,7 +185,8 @@ class StockReturnRequest(models.Model):
                 }
             )[0]
             moves = picking_moves.filtered(
-                lambda x: x.origin_returned_move_id.picking_id == picking
+                lambda x, picking=picking: x.origin_returned_move_id.picking_id
+                == picking
             )
             new_picking = return_pickings.create(
                 self._prepare_return_picking(picking_dict, moves)
@@ -513,12 +514,12 @@ class StockReturnRequestLine(models.Model):
                 if return_moves:
                     qty_returned = -sum(
                         return_moves.mapped("move_line_ids")
-                        .filtered(lambda x: x.lot_id == line.lot_id)
+                        .filtered(lambda x, line=line: x.lot_id == line.lot_id)
                         .mapped("qty_done")
                     )
                 quantity_done = sum(
                     move.mapped("move_line_ids")
-                    .filtered(lambda x: x.lot_id == line.lot_id)
+                    .filtered(lambda x, line=line: x.lot_id == line.lot_id)
                     .mapped("qty_done")
                 )
                 qty_remaining = quantity_done - qty_returned

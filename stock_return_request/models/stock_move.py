@@ -45,4 +45,4 @@ class StockMove(models.Model):
         if self.env.context.get("skip_assign_move", False):
             # Avoid assign stock moves allowing create stock move lines manually
             return
-        return super(StockMove, self)._action_assign()
+        return super()._action_assign()
