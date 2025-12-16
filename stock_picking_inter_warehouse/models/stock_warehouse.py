@@ -76,7 +76,7 @@ class StockWarehouse(models.Model):
                     "action": "push",
                     "picking_type_id": wh.receipt_picking_type_id.id,
                     "location_src_id": location_src_id.id,
-                    "location_id": wh.receipt_destination_location_id.id,
+                    "location_dest_id": wh.receipt_destination_location_id.id,
                     "route_id": route_inter_warehouse.id,
                     "auto": "manual",
                     "company_id": wh.company_id.id,

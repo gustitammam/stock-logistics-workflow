@@ -5,7 +5,7 @@ class Company(models.Model):
     _inherit = "res.company"
 
     inter_warehouse_route_id = fields.Many2one(
-        "stock.location.route",
+        "stock.route",
         ondelete="restrict",
         check_company=True,
         help="The route to use for inter warehouse transfers",
@@ -14,7 +14,7 @@ class Company(models.Model):
     def _create_per_company_routes(self):
         if hasattr(super(), "_create_per_company_routes"):
             return super()._create_per_company_routes()
-        iw_route = self.env["stock.location.route"].create(
+        iw_route = self.env["stock.route"].create(
             {
                 "name": self.name + ": " + _("Inter-Warehouse"),
                 "product_selectable": False,
