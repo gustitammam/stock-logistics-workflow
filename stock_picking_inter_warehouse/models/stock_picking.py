@@ -37,7 +37,7 @@ class StockPicking(models.Model):
     @api.onchange("picking_type_id", "partner_id")
     def onchange_picking_type(self):
         if hasattr(super(), "onchange_picking_type"):
-            super().onchange_picking_type()
+            return super().onchange_picking_type()
 
         location_dest_id = self.partner_id.default_stock_location_src_id
         if (
