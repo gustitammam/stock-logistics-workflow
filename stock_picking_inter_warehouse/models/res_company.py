@@ -13,7 +13,7 @@ class Company(models.Model):
 
     def _create_per_company_routes(self):
         if hasattr(super(), "_create_per_company_routes"):
-            super()._create_per_company_routes()
+            return super()._create_per_company_routes()
         iw_route = self.env["stock.location.route"].create(
             {
                 "name": self.name + ": " + _("Inter-Warehouse"),
