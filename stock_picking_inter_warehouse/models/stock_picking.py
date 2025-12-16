@@ -34,15 +34,16 @@ class StockPicking(models.Model):
             else:
                 picking.inter_warehouse_contact_domain_ids = all_partner_ids
 
-    @api.onchange("picking_type_id", "partner_id")
-    def onchange_picking_type(self):
-        if hasattr(super(), "onchange_picking_type"):
-            return super().onchange_picking_type()
-
-        location_dest_id = self.partner_id.default_stock_location_src_id
-        if (
-            self.type_inter_warehouse_transfer
-            and self.partner_id.default_stock_location_src_id
-            and self.picking_type_id.default_location_dest_id != location_dest_id
-        ):
-            self.location_dest_id = location_dest_id
+    @api.depends()
+    def _compute_location_id(self):
+        super()._compute_location_id()
+        for picking in self:
+            if (
+                picking.type_inter_warehouse_transfer
+                and picking.partner_id.default_stock_location_src_id
+                and picking.picking_type_id.default_location_dest_id
+                != picking.partner_id.default_stock_location_src_id
+            ):
+                picking.location_dest_id = (
+                    picking.partner_id.default_stock_location_src_id
+                )

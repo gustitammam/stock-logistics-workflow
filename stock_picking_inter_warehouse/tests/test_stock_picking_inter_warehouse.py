@@ -17,7 +17,7 @@ class TestStockPickingInterWarehouse(SavepointCase):
         cls.StockLocation = cls.env["stock.location"]
         cls.StockPicking = cls.env["stock.picking"]
         cls.StockPickingType = cls.env["stock.picking.type"]
-        cls.StockLocationRoute = cls.env["stock.location.route"]
+        cls.StockLocationRoute = cls.env["stock.route"]
 
         # Testing with a new company to make sure everything is created
         # correctly even in multi company scenarios
