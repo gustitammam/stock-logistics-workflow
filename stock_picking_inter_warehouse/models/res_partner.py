@@ -11,5 +11,6 @@ class ResPartner(models.Model):
         "stock.location",
         "Default Source Location",
         company_dependent=True,
-        domain="['|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",
+        domain="['|', ('company_id', '=', False), "
+        "('company_id', '=', allowed_company_ids[0])]",
     )

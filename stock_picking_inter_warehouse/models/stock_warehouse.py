@@ -84,7 +84,7 @@ class StockWarehouse(models.Model):
                 }
 
                 rule_id = route_inter_warehouse.rule_ids.filtered(
-                    lambda x: x.inter_warehouse_src_id == wh
+                    lambda x, wh=wh: x.inter_warehouse_src_id == wh
                 )
                 if rule_id:
                     rule_id.write(rule_vals)
@@ -94,7 +94,7 @@ class StockWarehouse(models.Model):
                 # inter_warehouse_transfers has been disabled
                 # we have to archive the rule that has been made
                 rule_id = route_inter_warehouse.rule_ids.filtered(
-                    lambda x: x.inter_warehouse_src_id == wh
+                    lambda x, wh=wh: x.inter_warehouse_src_id == wh
                 )
                 route_inter_warehouse.write(
                     {

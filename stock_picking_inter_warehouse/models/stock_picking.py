@@ -36,7 +36,7 @@ class StockPicking(models.Model):
 
     @api.depends()
     def _compute_location_id(self):
-        super()._compute_location_id()
+        res = super()._compute_location_id()
         for picking in self:
             if (
                 picking.type_inter_warehouse_transfer
@@ -47,3 +47,4 @@ class StockPicking(models.Model):
                 picking.location_dest_id = (
                     picking.partner_id.default_stock_location_src_id
                 )
+        return res
