@@ -172,8 +172,10 @@ class TestStockPickingInterWarehouse(SavepointCase):
         picking_out = self.StockPicking.create(
             {
                 "picking_type_id": self.stock_wh1.int_type_id.id,
-                "location_id": self.stock_wh1.int_type_id.default_location_src_id.id,
-                "location_dest_id": self.stock_wh1.int_type_id.default_location_dest_id.id,
+                "location_id": (self.stock_wh1.int_type_id.default_location_src_id.id),
+                "location_dest_id": (
+                    self.stock_wh1.int_type_id.default_location_dest_id.id
+                ),
                 "move_lines": [
                     (
                         0,
@@ -199,7 +201,8 @@ class TestStockPickingInterWarehouse(SavepointCase):
             }
         )
         # test that onchange_picking_type() uses the right
-        # destination location instead of the picking type's default destination location
+        # destination location instead of the picking type's default
+        # destination location
         picking_out.write({"partner_id": self.test_partner_2.id})
         picking_out.onchange_picking_type()
         self.assertEqual(

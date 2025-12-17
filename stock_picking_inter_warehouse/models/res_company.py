@@ -40,6 +40,6 @@ class Company(models.Model):
 
     @api.model
     def create(self, vals):
-        company = super(Company, self).create(vals)
+        company = super().create(vals)
         company.sudo()._create_per_company_routes()
         return company
