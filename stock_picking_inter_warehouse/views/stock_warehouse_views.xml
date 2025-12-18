@@ -7,23 +7,24 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='delivery_steps']/.." position="inside">
                 <newline />
-                <field
-                    name="inter_warehouse_transfers"
-                    invisible="not id"/>
+                <field name="inter_warehouse_transfers" invisible="not id" />
                 <newline />
                 <field
                     name="receipt_destination_location_id"
                     invisible="not inter_warehouse_transfers"
-                    required="inter_warehouse_transfers"/>
+                    required="inter_warehouse_transfers"
+                />
                 <field
                     name="receipt_picking_type_id"
                     domain="[('code', '=', 'incoming'), ('warehouse_id', '=', id)]"
                     invisible="not inter_warehouse_transfers"
-                    required="inter_warehouse_transfers"/>
+                    required="inter_warehouse_transfers"
+                />
                 <field
                     name="receipt_picking_partner_id"
                     invisible="not inter_warehouse_transfers"
-                    required="inter_warehouse_transfers"/>
+                    required="inter_warehouse_transfers"
+                />
             </xpath>
         </field>
     </record>

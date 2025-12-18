@@ -10,5 +10,4 @@
             search="[('id', '=', ref('res_config_settings_inter_warehouse'))]"
         />
     </function>
-
 </odoo>

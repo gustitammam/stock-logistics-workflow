@@ -41,6 +41,7 @@ class StockMove(models.Model):
         return res
 
     def _assign_picking_post_process(self, new=False):
-        super()._assign_picking_post_process(new=new)
+        res = super()._assign_picking_post_process(new=new)
         if self.inter_warehouse_picking_id and new:
             self._action_assign()
+        return res

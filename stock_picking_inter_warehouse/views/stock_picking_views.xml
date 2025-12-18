@@ -7,7 +7,9 @@
         <field name="arch" type="xml">
             <field name="partner_id" position="attributes">
                 <attribute name="required">type_inter_warehouse_transfer</attribute>
-                <attribute name="domain">[('id', 'in', inter_warehouse_contact_domain_ids)]</attribute>
+                <attribute
+                    name="domain"
+                >[('id', 'in', inter_warehouse_contact_domain_ids)]</attribute>
             </field>
             <field name="partner_id" position="after">
                 <field name="type_inter_warehouse_transfer" invisible="1" />

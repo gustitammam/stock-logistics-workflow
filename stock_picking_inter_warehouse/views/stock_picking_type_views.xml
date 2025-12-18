@@ -10,10 +10,12 @@
                 <field
                     name="inter_warehouse_transfer"
                     string="Use for Inter-warehouse transfer"
-                    invisible="code != 'internal' or not warehouse_inter_warehouse_transfers"/>
+                    invisible="code != 'internal' or not warehouse_inter_warehouse_transfers"
+                />
                 <field
                     name="disable_merge_picking_moves"
-                    invisible="not inter_warehouse_transfer"/>
+                    invisible="not inter_warehouse_transfer"
+                />
             </xpath>
             <field name="warehouse_id" position="attributes">
                 <attribute name="required">inter_warehouse_transfer</attribute>
