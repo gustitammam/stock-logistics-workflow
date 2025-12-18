@@ -2,10 +2,10 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo.exceptions import ValidationError
-from odoo.tests import SavepointCase
+from odoo.tests import TransactionCase
 
 
-class TestStockPickingInterWarehouse(SavepointCase):
+class TestStockPickingInterWarehouse(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -22,38 +22,46 @@ class TestStockPickingInterWarehouse(SavepointCase):
         # Testing with a new company to make sure everything is created
         # correctly even in multi company scenarios
         cls.test_company = cls.Company.create({"name": "Test Company"})
-        cls.test_partner_1 = cls.Partner.create({"name": "WH1 Partner"})
-        cls.test_partner_2 = cls.Partner.create({"name": "WH2 Partner"})
+        cls.test_partner_1 = cls.Partner.create([{"name": "WH1 Partner"}])
+        cls.test_partner_2 = cls.Partner.create([{"name": "WH2 Partner"}])
 
         cls.stock_wh1 = cls.StockWarehouse.search(
             [("company_id", "=", cls.test_company.id)]
         )
         cls.stock_wh2 = cls.StockWarehouse.create(
-            {
-                "partner_id": cls.test_company.partner_id.id,
-                "name": "WH2 Test",
-                "code": "WH2T",
-                "company_id": cls.test_company.id,
-            }
+            [
+                {
+                    "partner_id": cls.test_company.partner_id.id,
+                    "name": "WH2 Test",
+                    "code": "WH2T",
+                    "company_id": cls.test_company.id,
+                }
+            ]
         )
 
         cls.product_oven = cls.Product.create(
-            {
-                "name": "Microwave Oven",
-                "type": "product",
-                "standard_price": 1.0,
-                "weight": 20,
-                "volume": 1.5,
-            }
+            [
+                {
+                    "name": "Microwave Oven",
+                    "type": "consu",
+                    "is_storable": True,
+                    "standard_price": 1.0,
+                    "weight": 20,
+                    "volume": 1.5,
+                }
+            ]
         )
         cls.product_refrigerator = cls.Product.create(
-            {
-                "name": "Refrigerator",
-                "type": "product",
-                "standard_price": 1.0,
-                "weight": 10,
-                "volume": 1,
-            }
+            [
+                {
+                    "name": "Refrigerator",
+                    "type": "consu",
+                    "is_storable": True,
+                    "standard_price": 1.0,
+                    "weight": 10,
+                    "volume": 1,
+                }
+            ]
         )
 
         # setup warehouses
@@ -111,7 +119,7 @@ class TestStockPickingInterWarehouse(SavepointCase):
             rule_id.picking_type_id, self.stock_wh1.receipt_picking_type_id
         )
         self.assertEqual(rule_id.location_src_id, location_id)
-        self.assertEqual(rule_id.location_id, self.stock_wh1.view_location_id)
+        self.assertEqual(rule_id.location_dest_id, self.stock_wh1.view_location_id)
         self.assertEqual(rule_id.company_id, self.stock_wh1.company_id)
         self.assertEqual(rule_id.route_id, route_inter_wh_id)
 
@@ -121,7 +129,7 @@ class TestStockPickingInterWarehouse(SavepointCase):
             {"receipt_destination_location_id": self.stock_wh2.view_location_id.id}
         )
         self.assertEqual(len(route_inter_wh_id.rule_ids), 2)
-        self.assertEqual(rule_id.location_id, self.stock_wh2.view_location_id)
+        self.assertEqual(rule_id.location_dest_id, self.stock_wh2.view_location_id)
 
         # Setting another warehouse as inter-warehouse
         # must add to the same route
@@ -147,7 +155,7 @@ class TestStockPickingInterWarehouse(SavepointCase):
             new_rule_id.picking_type_id, self.stock_wh2.receipt_picking_type_id
         )
         self.assertEqual(new_rule_id.location_src_id, location_id)
-        self.assertEqual(new_rule_id.location_id, self.stock_wh2.view_location_id)
+        self.assertEqual(new_rule_id.location_dest_id, self.stock_wh2.view_location_id)
         self.assertEqual(new_rule_id.company_id, self.stock_wh2.company_id)
         self.assertEqual(new_rule_id.route_id, route_inter_wh_id)
 
@@ -170,50 +178,54 @@ class TestStockPickingInterWarehouse(SavepointCase):
         )
 
         picking_out = self.StockPicking.create(
-            {
-                "picking_type_id": self.stock_wh1.int_type_id.id,
-                "location_id": (self.stock_wh1.int_type_id.default_location_src_id.id),
-                "location_dest_id": (
-                    self.stock_wh1.int_type_id.default_location_dest_id.id
-                ),
-                "move_lines": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": self.product_oven.name,
-                            "product_id": self.product_oven.id,
-                            "product_uom_qty": 3,
-                            "product_uom": self.product_oven.uom_id.id,
-                        },
+            [
+                {
+                    "picking_type_id": self.stock_wh1.int_type_id.id,
+                    "location_id": (
+                        self.stock_wh1.int_type_id.default_location_src_id.id
                     ),
-                    (
-                        0,
-                        0,
-                        {
-                            "name": self.product_refrigerator.name,
-                            "product_id": self.product_refrigerator.id,
-                            "product_uom_qty": 3,
-                            "product_uom": self.product_refrigerator.uom_id.id,
-                        },
+                    "location_dest_id": (
+                        self.stock_wh1.int_type_id.default_location_dest_id.id
                     ),
-                ],
-            }
+                    "move_ids": [
+                        (
+                            0,
+                            0,
+                            {
+                                "name": self.product_oven.name,
+                                "product_id": self.product_oven.id,
+                                "product_uom_qty": 3,
+                                "product_uom": self.product_oven.uom_id.id,
+                            },
+                        ),
+                        (
+                            0,
+                            0,
+                            {
+                                "name": self.product_refrigerator.name,
+                                "product_id": self.product_refrigerator.id,
+                                "product_uom_qty": 3,
+                                "product_uom": self.product_refrigerator.uom_id.id,
+                            },
+                        ),
+                    ],
+                }
+            ]
         )
         # test that onchange_picking_type() uses the right
         # destination location instead of the picking type's default
         # destination location
         picking_out.write({"partner_id": self.test_partner_2.id})
-        picking_out.onchange_picking_type()
+        picking_out._onchange_picking_type()
         self.assertEqual(
             self.test_partner_2.default_stock_location_src_id,
             picking_out.location_dest_id,
         )
 
-        for ml in picking_out.move_lines:
-            ml.quantity_done = 3
-        for ml in picking_out.move_lines.move_line_ids:
-            ml.qty_done = 3
+        for ml in picking_out.move_ids:
+            ml.quantity = 3
+        for ml in picking_out.move_ids.move_line_ids:
+            ml.quantity = 3
 
         picking_out.button_validate()
 
@@ -225,4 +237,4 @@ class TestStockPickingInterWarehouse(SavepointCase):
         self.assertEqual(len(move_in), 2)
         picking_in = move_in.picking_id
         self.assertEqual(len(picking_in), 1)
-        self.assertEqual(len(picking_out.move_lines), len(picking_in.move_lines))
+        self.assertEqual(len(picking_out.move_ids), len(picking_in.move_ids))
