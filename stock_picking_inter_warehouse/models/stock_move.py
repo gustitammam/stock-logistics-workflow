@@ -10,12 +10,14 @@ class StockMove(models.Model):
     )
 
     def _action_done(self, cancel_backorder=False):
-        res = super()._action_done(cancel_backorder)
-        moves = self.exists().filtered(
-            lambda x: x.state == "done" and x.picking_id.type_inter_warehouse_transfer
+        moves = super()._action_done(cancel_backorder)
+        moves_to_push = moves.filtered(
+            lambda m: m.picking_id.type_inter_warehouse_transfer
         )
-        moves._push_apply()
-        return res
+        if moves_to_push:
+            new_push_moves = moves_to_push._push_apply()
+            new_push_moves._action_confirm()
+        return moves
 
     def _search_picking_for_assignation(self):
         # We do not want to merge pickings made in a transfer
@@ -37,3 +39,8 @@ class StockMove(models.Model):
             )
             return picking or False
         return res
+
+    def _assign_picking_post_process(self, new=False):
+        super()._assign_picking_post_process(new=new)
+        if self.inter_warehouse_picking_id and new:
+            self._action_assign()
