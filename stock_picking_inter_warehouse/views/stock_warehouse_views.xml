@@ -9,31 +9,21 @@
                 <newline />
                 <field
                     name="inter_warehouse_transfers"
-                    attrs="{'invisible':[('id', '=', False)]}"
-                />
+                    invisible="not id"/>
                 <newline />
                 <field
                     name="receipt_destination_location_id"
-                    attrs="{
-                    'invisible':[('inter_warehouse_transfers', '!=', True)],
-                    'required': [('inter_warehouse_transfers', '=', True)],
-                    }"
-                />
+                    invisible="not inter_warehouse_transfers"
+                    required="inter_warehouse_transfers"/>
                 <field
                     name="receipt_picking_type_id"
                     domain="[('code', '=', 'incoming'), ('warehouse_id', '=', id)]"
-                    attrs="{
-                    'invisible':[('inter_warehouse_transfers', '!=', True)],
-                    'required': [('inter_warehouse_transfers', '=', True)],
-                    }"
-                />
+                    invisible="not inter_warehouse_transfers"
+                    required="inter_warehouse_transfers"/>
                 <field
                     name="receipt_picking_partner_id"
-                    attrs="{
-                    'invisible':[('inter_warehouse_transfers', '!=', True)],
-                    'required': [('inter_warehouse_transfers', '=', True)],
-                    }"
-                />
+                    invisible="not inter_warehouse_transfers"
+                    required="inter_warehouse_transfers"/>
             </xpath>
         </field>
     </record>

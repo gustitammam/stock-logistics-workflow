@@ -10,17 +10,13 @@
                 <field
                     name="inter_warehouse_transfer"
                     string="Use for Inter-warehouse transfer"
-                    attrs="{'invisible': ['|', ('code', '!=', 'internal'), ('warehouse_inter_warehouse_transfers', '=', False)]}"
-                />
+                    invisible="code != 'internal' or not warehouse_inter_warehouse_transfers"/>
                 <field
                     name="disable_merge_picking_moves"
-                    attrs="{'invisible': [('inter_warehouse_transfer', '=', False)]}"
-                />
+                    invisible="not inter_warehouse_transfer"/>
             </xpath>
             <field name="warehouse_id" position="attributes">
-                <attribute
-                    name="attrs"
-                >{'required': [('inter_warehouse_transfer', '=', True)]}</attribute>
+                <attribute name="required">inter_warehouse_transfer</attribute>
             </field>
         </field>
     </record>
